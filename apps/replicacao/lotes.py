@@ -222,6 +222,17 @@ def gravar(linha,indice,integracao):
                 raise ValidationError('O grupo superior não foi confirmado. Nenhuma inclusão desta categoria foi enviada.')
             esperado['categoria_superior']=pai
             metodo='IncluirCategoria';payload.update(categoria_superior=pai,tipo_categoria=esperado['tipo_categoria'],codigo_dre=esperado.get('codigo_dre',''))
+    elif p['acao']=='atualizar_tipo' and linha.cadastro.modo=='simples':
+        registro=next((c for c in omie.listar(integracao,descricao=p['alvo']['descricao']) if str(c.get('codigo'))==p['alvo']['codigo']),None)
+        atual=None
+        if registro:
+            _salvar_categorias(linha.empresa,[registro])
+            atual=snapshot(CategoriaOmie.objects.get(empresa=linha.empresa,codigo=p['alvo']['codigo']))
+        if sem_observacoes(atual)!=sem_observacoes(p['alvo']):
+            raise ValidationError('A categoria de destino mudou antes da alteração. Nenhum tipo de gasto foi enviado; confira o cadastro antes de tentar novamente.')
+        esperado['tipo_categoria']=p['origem']['tipo_categoria']
+        metodo='AlterarCategoria';payload={'codigo':esperado['codigo'],'descricao':unescape(esperado['descricao']),
+                                          'tipo_categoria':esperado['tipo_categoria']}
     elif p['acao'] in {'inativar','reativar'}:
         atual=next((c for c in catalogo(linha.empresa,integracao) if c['codigo']==p['alvo']['codigo']),None)
         if sem_observacoes(atual)!=sem_observacoes(p['alvo']):

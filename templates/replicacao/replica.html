@@ -27,7 +27,7 @@
 <div class="rep-simple-bases">{% for checkbox in form.destinos %}<label class="rep-single-option">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>{% endfor %}</div>
 {% for erro in form.destinos.errors %}<div class="text-danger small mt-2">{{ erro }}</div>{% endfor %}
 </fieldset>
-<p class="small text-secondary mt-3">{% if acao == 'inativar' %}Somente categorias idênticas no grupo correspondente serão inativadas nas bases marcadas.{% else %}Categorias iguais ou muito parecidas serão ignoradas. Nenhum nome existente será alterado.{% endif %}</p>
+<p class="small text-secondary mt-3">{% if acao == 'inativar' %}Somente categorias idênticas no grupo correspondente serão inativadas nas bases marcadas.{% elif acao == 'replicar' %}Se já houver uma categoria igual ou semelhante compatível, apenas o tipo de gasto/receita será igualado ao da PAI. Se estiver vazio na PAI, será apagado no destino. Nome, grupo e DRE serão preservados. Correspondências ambíguas não serão alteradas.{% else %}Categorias iguais ou muito parecidas serão ignoradas. Nenhum nome existente será alterado.{% endif %}</p>
 <button type="submit" class="btn btn-primary"{% if ocupado or erro_acesso %} disabled{% endif %}>Executar a réplica</button>
 </form>
 </section>

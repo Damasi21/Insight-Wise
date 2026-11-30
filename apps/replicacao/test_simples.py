@@ -90,6 +90,102 @@ class ReplicaSimplesTests(TestCase):
         self.assertTrue(simples.parecido('Energia elétrica', 'Energia elétirca'))
         self.assertFalse(simples.parecido('Marketing', 'Honorários'))
 
+    def solicitar_copia(self, origem):
+        return simples.solicitar(self.plano, self.superuser, 'replicar', [self.destino.pk], categoria=origem)
+
+    def test_nome_parecido_atualiza_apenas_tipo_preservando_nome_dre_e_situacao(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        registro = categoria('2.08.09', 'Aluguéis', pai='2.08', codigo_dre='DRE-LOCAL', natureza='Observação local', conta_inativa='S')
+        self.api.catalogos[self.destino.pk].append(registro)
+        antes = deepcopy(registro)
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas, [(self.destino.pk, 'AlterarCategoria', {'codigo': '2.08.09', 'descricao': 'Aluguéis', 'tipo_categoria': 'FC'})])
+        self.assertEqual(self.api.catalogos[self.destino.pk][-1], {**antes, 'tipo_categoria': 'FC'})
+        self.assertIn('Tipo de gasto/receita atualizado', op.empresas.get().mensagem)
+        self.assertEqual(CategoriaOmie.objects.get(empresa=self.destino, codigo='2.08.09').tipo_categoria, 'FC')
+
+    def test_tipo_diferente_substituido_pelo_da_pai_e_tipo_vazio_apaga_destino(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        self.api.catalogos[self.destino.pk].append(categoria('2.08.09', 'Aluguel', pai='2.08', tipo_categoria='RV'))
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas[-1][2]['tipo_categoria'], 'FC')
+        self.api.catalogos[self.matriz.pk][-1]['tipo_categoria'] = ''
+        _salvar_categorias(self.matriz, [self.api.catalogos[self.matriz.pk][-1]])
+        origem.refresh_from_db()
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas[-1][2], {'codigo': '2.08.09', 'descricao': 'Aluguel', 'tipo_categoria': ''})
+        self.assertEqual(self.api.catalogos[self.destino.pk][-1]['tipo_categoria'], '')
+
+    def test_tipo_ja_igual_nao_altera(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        self.api.catalogos[self.destino.pk].append(categoria('2.08.09', 'Aluguel', pai='2.08', tipo_categoria='FC'))
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'ignorada')
+        self.assertIn('mesmo tipo', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas, [])
+
+    def test_correspondencia_exata_prevalece_sobre_parecida(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        self.api.catalogos[self.destino.pk].extend([categoria('2.08.09', 'Aluguel', pai='2.08'), categoria('2.08.10', 'Aluguéis', pai='2.08')])
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas[0][2]['codigo'], '2.08.09')
+        self.assertEqual(self.api.catalogos[self.destino.pk][-1]['tipo_categoria'], '')
+
+    def test_parecidas_ambiguas_nao_alteram_nem_criam(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        self.api.catalogos[self.destino.pk].extend([categoria('2.08.09', 'Aluguer', pai='2.08'), categoria('2.08.10', 'Aluguéis', pai='2.08')])
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'erro')
+        self.assertIn('mais de uma', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas, [])
+
+    def test_nova_categoria_e_pedido_antigo_nao_passam_a_atualizar_tipo(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        self.api.catalogos[self.destino.pk].append(categoria('2.08.09', 'Aluguel', pai='2.08'))
+        self.executar(self.nova(descricao='Aluguel', tipo='FC'))
+        op = self.solicitar_copia(origem)
+        op.pedido.pop('sincronizar_tipo'); op.save()
+        self.executar(op)
+        self.assertEqual(op.empresas.get().status, 'ignorada')
+        self.assertEqual(self.api.escritas, [])
+
+    def test_atualizacao_incerta_verifica_sem_repetir(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        self.api.catalogos[self.destino.pk].append(categoria('2.08.09', 'Aluguel', pai='2.08'))
+        op = self.solicitar_copia(origem); self.api.falha = 'apos_gravar'; self.executar(op)
+        linha = op.empresas.get(); self.assertEqual(linha.status, 'incerto')
+        with self.assertRaises(ValidationError): central.retomar(op, self.superuser)
+        self.api.falha = None
+        central.verificar_cadastro(linha.pk, self.superuser.pk)
+        self.assertEqual(op.empresas.get().status, 'sucesso')
+        self.assertEqual(len(self.api.escritas), 1)
+
+    def test_destino_alterado_entre_leitura_e_escrita_nao_envia(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        self.api.catalogos[self.destino.pk].append(categoria('2.08.09', 'Aluguel', pai='2.08'))
+        gravar = simples.lotes.gravar
+        def mudar(linha, indice, integracao):
+            self.api.catalogos[self.destino.pk][-1]['descricao'] = 'Nome alterado externamente'
+            return gravar(linha, indice, integracao)
+        with patch('apps.replicacao.lotes.gravar', side_effect=mudar):
+            op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'erro')
+        self.assertIn('mudou', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas, [])
+
+    def test_atualiza_tipo_em_grupo_diferente_sem_mover_categoria_ou_criar_grupo(self):
+        origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
+        registro = categoria('2.99.01', 'Aluguéis', pai='2.99', codigo_dre='LOCAL')
+        self.api.catalogos[self.destino.pk] = [categoria('2.99', 'Outro grupo', grupo=True, pai='2'), registro]
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(self.api.catalogos[self.destino.pk][-1], {**registro, 'tipo_categoria': 'FC'})
+        self.assertEqual([metodo for _, metodo, _ in self.api.escritas], ['AlterarCategoria'])
+
     def test_grupo_ausente_nao_cria_automaticamente(self):
         self.api.catalogos[self.destino.pk] = []
         op = self.executar(self.nova())

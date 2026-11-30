@@ -18,10 +18,24 @@ Nas três opções de Categorias, o botão **Configuração** abre um formulári
   no grupo e natureza certos. Não usa proximidade de nome para alterar situação.
 - Em todos os casos, as bases são marcadas explicitamente dentro da configuração.
   A PAI aparece como opção, desmarcada; só recebe escrita quando marcada.
-- Na criação/cópia, nomes normalizados iguais, distância de edição de até duas
+- No cadastro novo, nomes normalizados iguais, distância de edição de até duas
   letras ou semelhança de nome pela regra existente (>= 0,8) são ignorados, inclusive
   se a categoria encontrada estiver inativa ou em outro grupo. Não sobrescreve.
-  O grupo superior precisa existir único, ativo e idêntico no destino.
+  Para incluir uma categoria, o grupo superior precisa existir único, ativo e
+  idêntico no destino. A cópia também usa estes critérios de semelhança, mas pode
+  sincronizar o tipo dos cadastros existentes conforme a regra abaixo.
+- **Atualização de tipo em categoria existente (novos pedidos de cópia):**
+  uma correspondência exata tem prioridade sobre as semelhantes. Havendo uma
+  única categoria filha compatível de receita/despesa, atualiza somente
+  `tipo_categoria`, inclusive substituindo um código diferente ou limpando o
+  campo se estiver vazio na PAI. Não cria duplicata, move, renomeia, reativa ou
+  altera DRE. O grupo atual do destino é preservado; para esta alteração isolada
+  de tipo não é necessário criar o grupo da PAI no destino. Múltiplas
+  correspondências compatíveis impedem o envio e mostram o motivo. Se o tipo já
+  for igual, não envia alteração. O cadastro novo continua ignorando duplicidades.
+  Pedidos anteriores sem `sincronizar_tipo` preservam a regra original, sem
+  reinterpretar envios pendentes. Intenção, confirmação e verificação de envio
+  incerto usam o mesmo controle de uma única tentativa; não repetem a escrita.
 - A nova operação usa `modo=simples`, uma categoria por pedido e uma etapa por
   destino, na fila `omie_replicacao`. O worker lê a fonte uma vez ao começar e
   mantém o snapshot aprovado. Revalida acessos/integrações a cada base, registra

@@ -92,6 +92,7 @@ def solicitar(plano, usuario, acao, destinos_ids, *, categoria=None, grupo=None,
                       'codigo_dre': '', 'natureza': ''}
         op = CadastroCategoria.objects.create(plano=plano, solicitado_por=usuario, modo='simples',
             pedido={'versao': 1, 'acao': acao, 'origem': origem, 'pai': snapshot(grupo),
+                    'sincronizar_tipo': acao == 'replicar',
                     'destinos_ids': destinos_ids, 'descricao': origem['descricao']},
             aplicativos=identificar_aplicativos(plano), progresso_total=len(destinos_ids),
             mensagem="Aguardando o worker para executar a réplica.")
@@ -120,15 +121,30 @@ def conferir_fonte(op):
 def preparar(op, categorias):
     origem, pai = op.pedido['origem'], op.pedido['pai']
     proximas = [c for c in categorias if parecido(c['descricao'], origem['descricao'])]
-    if op.pedido['acao'] != 'inativar' and proximas:
+    sincronizar_tipo = op.pedido['acao'] == 'replicar' and op.pedido.get('sincronizar_tipo')
+    if op.pedido['acao'] != 'inativar' and proximas and not sincronizar_tipo:
         existente = sorted(proximas, key=lambda c: (nome(c['descricao']) != nome(origem['descricao']), c['codigo']))[0]
         return None, f"Ignorada: já existe categoria igual ou semelhante ({existente['codigo']} · {unescape(existente['descricao'])}). Nenhum envio realizado."
     pais = [c for c in categorias if c['totalizadora'] and not c['transferencia'] and not c['conta_inativa']
             and tipo(c) == tipo(pai) and nome(c['descricao']) == nome(pai['descricao']) and re.fullmatch(r'[12]\.\d{2}', c['codigo'])]
-    if len(pais) != 1:
-        raise ValidationError("O grupo superior não existe de forma única, ativa e idêntica neste destino. Cadastre ou ajuste o grupo antes de replicar.")
-    pai_alvo = pais[0]
+    pai_alvo = pais[0] if len(pais) == 1 else None
     alvo = None
+    acao = 'criar'
+    if sincronizar_tipo and proximas:
+        candidatas = [c for c in proximas if not c['totalizadora'] and not c['transferencia'] and tipo(c) == tipo(origem)]
+        exatas = [c for c in candidatas if nome(c['descricao']) == nome(origem['descricao'])]
+        candidatas = exatas or candidatas
+        if not candidatas:
+            codigos = ', '.join(c['codigo'] for c in proximas[:3])
+            return None, f'Ignorada: existe nome igual ou semelhante ({codigos}), mas não é uma categoria compatível de receita/despesa. Nenhuma categoria foi criada ou alterada.'
+        if len(candidatas) != 1:
+            raise ValidationError('Há mais de uma categoria igual ou semelhante compatível no destino. Não foi possível escolher com segurança; nenhum tipo de gasto foi alterado.')
+        alvo = candidatas[0]
+        if alvo['tipo_categoria'] == origem['tipo_categoria']:
+            return None, f"Ignorada: {alvo['codigo']} · {unescape(alvo['descricao'])} já está com o mesmo tipo de gasto/receita da PAI."
+        acao = 'atualizar_tipo'
+    if acao != 'atualizar_tipo' and pai_alvo is None:
+        raise ValidationError("O grupo superior não existe de forma única, ativa e idêntica neste destino. Cadastre ou ajuste o grupo antes de replicar.")
     if op.pedido['acao'] == 'inativar':
         exatas = [c for c in categorias if not c['totalizadora'] and not c['transferencia'] and tipo(c) == tipo(origem)
                   and c['categoria_superior'] == pai_alvo['codigo'] and nome(c['descricao']) == nome(origem['descricao'])]
@@ -139,8 +155,9 @@ def preparar(op, categorias):
         alvo = exatas[0]
         if alvo['conta_inativa']:
             return None, f"Ignorada: {alvo['codigo']} já está inativa."
+        acao = 'inativar'
     return {'origem': deepcopy(origem), 'pai': deepcopy(pai), 'pai_alvo': pai_alvo, 'pai_indice': None,
-            'grupo': False, 'acao': 'inativar' if alvo else 'criar', 'alvo': alvo, 'status': 'pendente',
+            'grupo': False, 'acao': acao, 'alvo': alvo, 'status': 'pendente',
             'esperado': deepcopy(origem)}, ''
 
 
@@ -180,7 +197,7 @@ def processar(op):
                     linha.passos = [{'origem': op.pedido['origem'], 'status': 'ignorada', 'motivo_ignorar': ignorar}]
                     linha.save()
                     continue
-                if passo['acao'] == 'criar':
+                if passo['acao'] in {'criar', 'atualizar_tipo'}:
                     conferir_tipo(integracao, op.pedido['origem']['tipo_categoria'], op.pedido['origem'])
                 op.pedido.setdefault('destinos', {})[str(linha.empresa_id)] = atual
                 op.save()
@@ -190,7 +207,11 @@ def processar(op):
                 conferir_operacao(op)
                 lotes.gravar(linha, 0, integracao)
                 linha.status = 'sucesso'
-                linha.mensagem = ('Categoria inativada' if op.pedido['acao'] == 'inativar' else 'Categoria cadastrada') + f" com sucesso. Código {linha.passos[0]['codigo']}."
+                resultado = ('Tipo de gasto/receita atualizado' if passo['acao'] == 'atualizar_tipo'
+                             else 'Categoria inativada' if op.pedido['acao'] == 'inativar' else 'Categoria cadastrada')
+                linha.mensagem = resultado + f" com sucesso. Código {linha.passos[0]['codigo']}."
+                if passo['acao'] == 'atualizar_tipo':
+                    linha.mensagem += f" Categoria: {unescape(passo['alvo']['descricao'])}." + (' Tipo removido para ficar igual à PAI.' if not passo['origem']['tipo_categoria'] else '')
                 linha.save()
                 auditar(op.plano, op.solicitado_por, "Confirmou réplica simples", cadastro_id=op.pk,
                         empresa_id=linha.empresa_id, passos=linha.passos)
