@@ -72,12 +72,56 @@ class ReplicaSimplesTests(TestCase):
         self.assertEqual(self.api.escritas[0][2], {'descricao': 'Condomínio', 'categoria_superior': '2.08', 'tipo_categoria': 'FC', 'codigo_dre': '4.01'})
         self.assertEqual(self.api.catalogos[self.matriz.pk], antes)
 
-    def test_ignora_exata_em_qualquer_grupo_e_inativa(self):
-        origem = self.fonte()
-        self.api.catalogos[self.destino.pk].append(categoria('2.99.01', origem.descricao, pai='2.99', conta_inativa='S'))
-        op = self.executar(simples.solicitar(self.plano, self.superuser, 'replicar', [self.destino.pk], categoria=origem))
+    def test_inativa_igual_nao_bloqueia_criacao_nem_e_alterada(self):
+        origem = self.fonte(tipo_categoria='FC')
+        inativa = categoria('2.08.09', origem.descricao, pai='2.08', conta_inativa='S')
+        self.api.catalogos[self.destino.pk].append(deepcopy(inativa))
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual([m for _, m, _ in self.api.escritas], ['IncluirCategoria'])
+        self.assertEqual(next(c for c in self.api.catalogos[self.destino.pk] if c['codigo']=='2.08.09'), inativa)
+
+    def test_ativa_e_inativa_iguais_atualizam_apenas_ativa(self):
+        origem = self.fonte(descricao='Água e esgoto', tipo_categoria='FC')
+        inativa = categoria('2.08.09', origem.descricao, pai='2.08', conta_inativa='S', tipo_categoria='RV')
+        self.api.catalogos[self.destino.pk].extend([deepcopy(inativa), categoria('2.08.10', origem.descricao, pai='2.08')])
+        op = self.executar(self.solicitar_copia(origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas, [(self.destino.pk, 'AlterarCategoria', {'codigo':'2.08.10', 'descricao':origem.descricao, 'tipo_categoria':'FC'})])
+        self.assertEqual(next(c for c in self.api.catalogos[self.destino.pk] if c['codigo']=='2.08.09'), inativa)
+
+    def test_nova_ignora_semelhante_inativa(self):
+        self.api.catalogos[self.destino.pk].append(categoria('2.08.09', 'Aluguéis', pai='2.08', conta_inativa='S'))
+        op = self.executar(self.nova(descricao='Aluguel'))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual([m for _, m, _ in self.api.escritas], ['IncluirCategoria'])
+
+    def test_inativacao_com_duplicata_inativa_escolhe_apenas_ativa(self):
+        self.api.catalogos[self.destino.pk].append(categoria('2.08.09', self.origem.descricao, pai='2.08', conta_inativa='S'))
+        op = self.executar(simples.solicitar(self.plano, self.superuser, 'inativar', [self.destino.pk], categoria=self.origem))
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(len(self.api.escritas), 1)
+        self.assertNotEqual(self.api.escritas[0][2]['codigo'], '2.08.09')
+
+    def test_grupo_inativo_igual_nao_causa_ambiguidade(self):
+        self.api.catalogos[self.destino.pk].append(categoria('2.09', self.pai.descricao, grupo=True, pai='2', conta_inativa='S'))
+        op = self.executar(self.nova())
+        self.assertEqual(op.empresas.get().status, 'sucesso', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas[0][2]['categoria_superior'], '2.08')
+
+    def test_inativacao_somente_inativa_nao_envia(self):
+        self.api.catalogos[self.destino.pk][-1]['conta_inativa'] = 'S'
+        op = self.executar(simples.solicitar(self.plano, self.superuser, 'inativar', [self.destino.pk], categoria=self.origem))
         self.assertEqual(op.empresas.get().status, 'ignorada')
-        self.assertIn('2.99.01', op.empresas.get().mensagem)
+        self.assertEqual(self.api.escritas, [])
+
+    def test_grupo_apenas_inativo_nao_permite_inclusao(self):
+        for registro in self.api.catalogos[self.destino.pk]:
+            if registro['codigo'] == '2.08':
+                registro['conta_inativa'] = 'S'
+        op = self.executar(self.nova())
+        self.assertEqual(op.empresas.get().status, 'erro')
+        self.assertIn('grupo superior', op.empresas.get().mensagem)
         self.assertEqual(self.api.escritas, [])
 
     def test_diferenca_de_duas_letras_ignora_sem_revisao_ou_alteracao(self):
@@ -95,7 +139,7 @@ class ReplicaSimplesTests(TestCase):
 
     def test_nome_parecido_atualiza_apenas_tipo_preservando_nome_dre_e_situacao(self):
         origem = self.fonte(descricao='Aluguel', tipo_categoria='FC')
-        registro = categoria('2.08.09', 'Aluguéis', pai='2.08', codigo_dre='DRE-LOCAL', natureza='Observação local', conta_inativa='S')
+        registro = categoria('2.08.09', 'Aluguéis', pai='2.08', codigo_dre='DRE-LOCAL', natureza='Observação local', conta_inativa='N')
         self.api.catalogos[self.destino.pk].append(registro)
         antes = deepcopy(registro)
         op = self.executar(self.solicitar_copia(origem))

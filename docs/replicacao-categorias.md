@@ -19,8 +19,11 @@ Nas três opções de Categorias, o botão **Configuração** abre um formulári
 - Em todos os casos, as bases são marcadas explicitamente dentro da configuração.
   A PAI aparece como opção, desmarcada; só recebe escrita quando marcada.
 - No cadastro novo, nomes normalizados iguais, distância de edição de até duas
-  letras ou semelhança de nome pela regra existente (>= 0,8) são ignorados, inclusive
-  se a categoria encontrada estiver inativa ou em outro grupo. Não sobrescreve.
+  letras ou semelhança de nome pela regra existente (>= 0,8) são ignorados quando encontrados em cadastros ativos, inclusive
+  em outro grupo. Categorias e grupos inativos são desconsiderados nas três
+  funções: não causam duplicidade ou ambiguidade, não recebem atualização de
+  tipo e não são reativados. Se só houver uma categoria inativa com esse nome,
+  a inclusão de uma nova categoria ativa segue as validações normais. Não sobrescreve.
   Para incluir uma categoria, o grupo superior precisa existir único, ativo e
   idêntico no destino. A cópia também usa estes critérios de semelhança, mas pode
   sincronizar o tipo dos cadastros existentes conforme a regra abaixo.

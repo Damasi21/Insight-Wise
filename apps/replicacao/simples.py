@@ -120,6 +120,9 @@ def conferir_fonte(op):
 
 def preparar(op, categorias):
     origem, pai = op.pedido['origem'], op.pedido['pai']
+    # Inactive records never participate in duplicate, type or state matching.
+    # Keep the complete catalog outside this planner for code allocation/verification.
+    categorias = [c for c in categorias if not c['conta_inativa']]
     proximas = [c for c in categorias if parecido(c['descricao'], origem['descricao'])]
     sincronizar_tipo = op.pedido['acao'] == 'replicar' and op.pedido.get('sincronizar_tipo')
     if op.pedido['acao'] != 'inativar' and proximas and not sincronizar_tipo:
@@ -153,8 +156,6 @@ def preparar(op, categorias):
         if not exatas:
             return None, "Ignorada: categoria idêntica não localizada no grupo de destino. Nomes parecidos não são inativados automaticamente."
         alvo = exatas[0]
-        if alvo['conta_inativa']:
-            return None, f"Ignorada: {alvo['codigo']} já está inativa."
         acao = 'inativar'
     return {'origem': deepcopy(origem), 'pai': deepcopy(pai), 'pai_alvo': pai_alvo, 'pai_indice': None,
             'grupo': False, 'acao': acao, 'alvo': alvo, 'status': 'pendente',
