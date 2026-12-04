@@ -204,7 +204,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATIC_ASSET_VERSION = os.getenv("STATIC_ASSET_VERSION", "20261204-insight-wise-5")
+STATIC_ASSET_VERSION = os.getenv("STATIC_ASSET_VERSION", "20261204-insight-wise-6")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

@@ -460,3 +460,10 @@ html.insight-login-root,
 @media (max-width: 900px) {
     .login-page.insight-login:not(.white-label-themed) .login-mobile-brand img { width: 270px; }
 }
+
+.login-page.insight-login:not(.white-label-themed) .visual-content h1 {
+    width: min(705px, 54vw);
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: center;
+}
