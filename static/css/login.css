@@ -445,3 +445,10 @@
 
 .login-page:not(.white-label-themed) .visual-content h1 { color: #f3fbff; background: none; -webkit-text-fill-color: #f3fbff; }
 .login-page:not(.white-label-themed) .login-card .form-control:focus { border-color: #08a9d2; box-shadow: 0 0 0 .22rem rgba(8, 169, 210, .16); }
+
+/* Fundo preto no login Insight Wise, mantendo o cartao claro. */
+html.insight-login-root,
+.login-page.insight-login:not(.white-label-themed),
+.login-page.insight-login:not(.white-label-themed) .login-visual,
+.login-page.insight-login:not(.white-label-themed) .login-panel { background: #000; }
+.login-page.insight-login:not(.white-label-themed) .login-card { background: #eff7ff; }

@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-br"{% if not white_label_tema %} class="insight-login-root"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
     <link href="{% static 'css/login.css' %}?v={{ static_asset_version }}" rel="stylesheet">
     {% include "partials/white_label_theme.html" %}
 </head>
-<body class="login-page{% if white_label_tema %} white-label-themed wl-layout-{{ white_label_layout }}{% endif %}{% if white_label_preview %} wl-preview-only{% endif %}">
+<body class="login-page insight-login{% if white_label_tema %} white-label-themed wl-layout-{{ white_label_layout }}{% endif %}{% if white_label_preview %} wl-preview-only{% endif %}">
     <div class="login-visual">
         <div class="visual-content">
             {% if app_brand_login_logo_url %}<img class="visual-logo" src="{{ app_brand_login_logo_url }}" alt="{{ app_brand_name }}">{% else %}<strong class="visual-brand-name">{{ app_brand_name }}</strong>{% endif %}
