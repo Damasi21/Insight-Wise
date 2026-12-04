@@ -452,3 +452,11 @@ html.insight-login-root,
 .login-page.insight-login:not(.white-label-themed) .login-visual,
 .login-page.insight-login:not(.white-label-themed) .login-panel { background: #000; }
 .login-page.insight-login:not(.white-label-themed) .login-card { background: #eff7ff; }
+
+/* Escala da marca e da chamada principal no login Insight Wise. */
+.login-page.insight-login:not(.white-label-themed) .visual-content { width: 100%; }
+.login-page.insight-login:not(.white-label-themed) .visual-logo { width: min(705px, 54vw); max-width: 100%; max-height: 82.5vh; }
+.login-page.insight-login:not(.white-label-themed) .visual-content h1 { font-size: clamp(2.16rem, 3.6vw, 3.36rem); }
+@media (max-width: 900px) {
+    .login-page.insight-login:not(.white-label-themed) .login-mobile-brand img { width: 270px; }
+}

@@ -16,7 +16,7 @@
         <div class="visual-content">
             {% if app_brand_login_logo_url %}<img class="visual-logo" src="{{ app_brand_login_logo_url }}" alt="{{ app_brand_name }}">{% else %}<strong class="visual-brand-name">{{ app_brand_name }}</strong>{% endif %}
             <h1>{{ app_brand_hero_title|safe }}</h1>
-            <p>{{ app_brand_hero_subtitle }}</p>
+            {% if white_label_tema %}<p>{{ app_brand_hero_subtitle }}</p>{% endif %}
             <div class="visual-chart" aria-hidden="true">
                 <span style="height: 35%"></span>
                 <span style="height: 55%"></span>
