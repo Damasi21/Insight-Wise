@@ -68,7 +68,7 @@ if not CSRF_TRUSTED_ORIGINS:
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 WHITE_LABEL_PRIMARY_HOSTS = [
     host.strip().lower() for host in os.getenv(
-        "WHITE_LABEL_PRIMARY_HOSTS", "app.elevdata.com.br,localhost,127.0.0.1,testserver"
+        "WHITE_LABEL_PRIMARY_HOSTS", "localhost,127.0.0.1,testserver"
     ).split(",") if host.strip()
 ]
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
@@ -76,13 +76,13 @@ SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", not DEBUG)
 CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
 ENABLE_PAYMENT_APPROVAL_DASHBOARD = env_bool(
     "ENABLE_PAYMENT_APPROVAL_DASHBOARD",
-    True,
+    False,
 )
 
-APP_BRAND_NAME = os.getenv("APP_BRAND_NAME", "MD21 BI")
-APP_BRAND_NAVBAR_TEXT = os.getenv("APP_BRAND_NAVBAR_TEXT", "MD21 BI")
-APP_BRAND_LOGIN_LOGO = os.getenv("APP_BRAND_LOGIN_LOGO", "logo_elevdata_semfundo.png")
-APP_BRAND_NAVBAR_LOGO = os.getenv("APP_BRAND_NAVBAR_LOGO", "logo_elevdata_new.jpg")
+APP_BRAND_NAME = os.getenv("APP_BRAND_NAME", "Insight Wise")
+APP_BRAND_NAVBAR_TEXT = os.getenv("APP_BRAND_NAVBAR_TEXT", "Insight Wise")
+APP_BRAND_LOGIN_LOGO = os.getenv("APP_BRAND_LOGIN_LOGO", "brand/insight-wise.jpeg")
+APP_BRAND_NAVBAR_LOGO = os.getenv("APP_BRAND_NAVBAR_LOGO", "brand/insight-wise.jpeg")
 APP_BRAND_HERO_EYEBROW = os.getenv("APP_BRAND_HERO_EYEBROW", "BEM-VINDO")
 APP_BRAND_HERO_TITLE = os.getenv(
     "APP_BRAND_HERO_TITLE",
@@ -94,7 +94,7 @@ APP_BRAND_HERO_SUBTITLE = os.getenv(
 )
 APP_BRAND_REGISTER_EYEBROW = os.getenv(
     "APP_BRAND_REGISTER_EYEBROW",
-    "MD21 BUSINESS INTELLIGENCE",
+    "INSIGHT WISE BUSINESS INTELLIGENCE",
 )
 APP_BRAND_REGISTER_TITLE = os.getenv(
     "APP_BRAND_REGISTER_TITLE",
@@ -106,9 +106,9 @@ APP_BRAND_REGISTER_SUBTITLE = os.getenv(
 )
 APP_BRAND_META_DESCRIPTION = os.getenv(
     "APP_BRAND_META_DESCRIPTION",
-    "MD21 BI - Inteligencia para decisoes melhores",
+    "Insight Wise - Inteligencia para decisoes melhores",
 )
-APP_BRAND_FOOTER_TEXT = os.getenv("APP_BRAND_FOOTER_TEXT", "2026 ELEVDATA")
+APP_BRAND_FOOTER_TEXT = os.getenv("APP_BRAND_FOOTER_TEXT", "2026 Insight Wise")
 APP_BRAND_FOOTER_SUBTITLE = os.getenv(
     "APP_BRAND_FOOTER_SUBTITLE",
     "Inteligencia para decisoes melhores.",
@@ -204,7 +204,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATIC_ASSET_VERSION = os.getenv("STATIC_ASSET_VERSION", "20261028-identidade-white-label-1")
+STATIC_ASSET_VERSION = os.getenv("STATIC_ASSET_VERSION", "20261204-insight-wise-1")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

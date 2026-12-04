@@ -14,8 +14,8 @@ class CadastroTests(TestCase):
         self.assertContains(response, reverse("accounts:cadastro"))
         self.assertContains(response, reverse("accounts:password_reset"))
         self.assertContains(response, "Criar uma conta")
-        self.assertContains(response, "MD21 BI")
-        self.assertContains(response, "/media/logo_elevdata_semfundo.png")
+        self.assertContains(response, "Insight Wise")
+        self.assertContains(response, "/static/brand/insight-wise.jpeg")
 
     def test_usuario_pode_criar_conta_sem_informar_username(self):
         response = self.client.post(

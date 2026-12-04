@@ -1,4 +1,4 @@
-# Oeste BI
+# Insight Wise
 
 Plataforma multiempresa de Business Intelligence em Django e Bootstrap 5,
 preparada para dashboards Comercial, Financeiro, Compras, Estoque e CRM.
@@ -83,3 +83,11 @@ POSTGRES_PORT=5432
 
 As futuras chamadas ao OMIE devem ficar em camadas de serviço, começando por
 `apps/dashboards/services.py`, sem colocar credenciais ou consultas nas views.
+
+## Identidade Insight Wise
+
+Esta pasta e uma instalacao independente. A identidade padrao usa preto, azul e ciano,
+com o logo em `static/brand/insight-wise.jpeg`, servido pelo collectstatic tambem em producao.
+O aprovador de pagamentos fica desativado por padrao (menus, painel, salvamento,
+historico e nota). Mantenha `ENABLE_PAYMENT_APPROVAL_DASHBOARD=False` no ambiente.
+As contas a pagar e receber continuam disponiveis. Nao e necessaria migracao de dados.

@@ -195,7 +195,7 @@ def solicitar_redefinicao_senha(request):
             send_mail(
                 "Codigo para redefinir sua senha",
                 (
-                    "Use este codigo para redefinir sua senha no WEST:\n\n"
+                    f"Use este codigo para redefinir sua senha no {settings.APP_BRAND_NAME}:\n\n"
                     f"{codigo}\n\n"
                     "O codigo expira em 15 minutos. Se voce nao solicitou esta troca, ignore este e-mail."
                 ),

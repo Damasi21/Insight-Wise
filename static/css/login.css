@@ -425,3 +425,20 @@
     .login-page { display: block; }
     .login-visual { display: none; }
 }
+
+/* Marca padrao; identidades white label continuam com seu proprio tema. */
+.login-page:not(.white-label-themed) { background: #f2f8fc; }
+.login-page:not(.white-label-themed) .login-visual { padding: 3vw 5vw; background: radial-gradient(ellipse at 85% 75%, #07334b, transparent 55%), #020405; }
+.login-page:not(.white-label-themed) .visual-logo { width: min(470px, 36vw); max-height: 55vh; object-fit: contain; margin: 0 auto 1.5rem; }
+.login-page:not(.white-label-themed) .visual-content h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); }
+.login-page:not(.white-label-themed) .visual-content p { color: #b8d8e9; }
+.login-page:not(.white-label-themed) .visual-chart { display: none; }
+.login-page:not(.white-label-themed) .login-panel { background: linear-gradient(145deg, #f8fcff, #eaf5fb); }
+.login-page:not(.white-label-themed) .login-card .btn-primary { color: white; background: linear-gradient(110deg, #075c94, #078abb); border-color: #087dbb; box-shadow: 0 12px 28px #087dbb26; }
+.login-page:not(.white-label-themed) .login-card .btn-outline-primary { color: #075c94; border-color: #087dbb; }
+.login-page:not(.white-label-themed) .auth-small-link { color: #075c94; }
+.login-mobile-brand { display: none; }
+@media (max-width: 900px) {
+    .login-page:not(.white-label-themed) .login-mobile-brand { display: block; text-align: center; margin-bottom: 1.5rem; }
+    .login-page:not(.white-label-themed) .login-mobile-brand img { width: 180px; max-width: 100%; border-radius: 16px; }
+}

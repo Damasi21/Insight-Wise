@@ -1,4 +1,9 @@
 from django.conf import settings
+from django.templatetags.static import static
+
+
+def brand_logo_url(path):
+    return static(path) if path.startswith("brand/") else settings.MEDIA_URL + path
 
 
 def brand(request):
@@ -17,8 +22,8 @@ def brand(request):
         "app_brand_navbar_text": settings.APP_BRAND_NAVBAR_TEXT,
         "app_brand_login_logo": settings.APP_BRAND_LOGIN_LOGO,
         "app_brand_navbar_logo": settings.APP_BRAND_NAVBAR_LOGO,
-        "app_brand_login_logo_url": settings.MEDIA_URL + settings.APP_BRAND_LOGIN_LOGO,
-        "app_brand_navbar_logo_url": settings.MEDIA_URL + settings.APP_BRAND_NAVBAR_LOGO,
+        "app_brand_login_logo_url": brand_logo_url(settings.APP_BRAND_LOGIN_LOGO),
+        "app_brand_navbar_logo_url": brand_logo_url(settings.APP_BRAND_NAVBAR_LOGO),
         "app_brand_hero_eyebrow": settings.APP_BRAND_HERO_EYEBROW,
         "app_brand_hero_title": settings.APP_BRAND_HERO_TITLE,
         "app_brand_hero_subtitle": settings.APP_BRAND_HERO_SUBTITLE,

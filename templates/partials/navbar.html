@@ -3,7 +3,7 @@
     <div class="container-fluid px-3 px-lg-4">
         <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'empresas:lista' %}">
             {% if app_brand_navbar_logo_url %}<img class="brand-logo" src="{{ app_brand_navbar_logo_url }}" alt="{{ app_brand_name }}">{% else %}<span class="brand-name">{{ app_brand_name }}</span>{% endif %}
-            <span class="visually-hidden">{{ app_brand_navbar_text }}</span>
+            <span class="brand-caption{% if white_label_tema %} visually-hidden{% endif %}">{{ app_brand_navbar_text }}</span>
         </a>
 
         {% if user.is_authenticated %}

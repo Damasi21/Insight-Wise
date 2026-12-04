@@ -1951,3 +1951,11 @@ a { text-decoration: none; }
     .dre-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .budget-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Insight Wise: preto, azul e ciano da identidade oficial. */
+body:not(.white-label-themed) { --navy: #071624; --blue: #087dbb; --blue-light: #e4f7ff; }
+body:not(.white-label-themed) .app-navbar,
+body:not(.white-label-themed) .companies-hero { background: linear-gradient(110deg, #02070d, #092139 72%, #075881); }
+body:not(.white-label-themed) .brand-logo { width: 52px; height: 52px; padding: 0; background: #020405; border-color: #12405a; }
+body:not(.white-label-themed) .brand-caption { color: #eefaff; font-weight: 600; letter-spacing: -.035em; }
+body:not(.white-label-themed) .btn-primary { --bs-btn-bg: #087dbb; --bs-btn-border-color: #087dbb; --bs-btn-hover-bg: #065f90; --bs-btn-hover-border-color: #065f90; }

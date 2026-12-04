@@ -3477,6 +3477,7 @@ class DashboardPermissaoTests(TestCase):
         self.assertContains(response_anual, "Visao anual")
         self.assertContains(response_anual, 'data-cashflow-horizontal-month-filter hidden')
 
+    @override_settings(ENABLE_PAYMENT_APPROVAL_DASHBOARD=True)
     def test_aprovacao_de_pagamentos_exibe_painel_e_modal_do_dia(self):
         hoje = date.today()
         EmpresaUsuario.objects.create(empresa=self.empresa, usuario=self.usuario)
@@ -3719,6 +3720,7 @@ class DashboardPermissaoTests(TestCase):
 
     @patch("apps.dashboards.aprovacao_pagamentos_services.consultar_conta_pagar")
     @patch("apps.dashboards.aprovacao_pagamentos_services.alterar_conta_pagar")
+    @override_settings(ENABLE_PAYMENT_APPROVAL_DASHBOARD=True)
     def test_salvar_aprovacao_pagamentos_persiste_e_reagenda_na_omie(
         self,
         alterar_conta_pagar_mock,

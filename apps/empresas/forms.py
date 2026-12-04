@@ -36,7 +36,7 @@ class EmpresaForm(forms.ModelForm):
                 }
             ),
             "grupo": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "Ex.: Grupo Oeste"}
+                attrs={"class": "form-control", "placeholder": "Ex.: Grupo Insight"}
             ),
             "logo": forms.ClearableFileInput(
                 attrs={"class": "form-control", "accept": "image/*"}
