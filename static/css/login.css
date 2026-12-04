@@ -467,3 +467,7 @@ html.insight-login-root,
     margin-inline: auto;
     text-align: center;
 }
+
+@media (min-width: 901px) {
+    .login-page.insight-login:not(.white-label-themed) .visual-logo { transform: translateX(clamp(24px, 3vw, 60px)); }
+}
