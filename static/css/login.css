@@ -443,5 +443,5 @@
     .login-page:not(.white-label-themed) .login-mobile-brand img { width: 180px; max-width: 100%; border-radius: 16px; }
 }
 
-.login-page:not(.white-label-themed) .visual-content h1 { color: #f3fbff; }
+.login-page:not(.white-label-themed) .visual-content h1 { color: #f3fbff; background: none; -webkit-text-fill-color: #f3fbff; }
 .login-page:not(.white-label-themed) .login-card .form-control:focus { border-color: #08a9d2; box-shadow: 0 0 0 .22rem rgba(8, 169, 210, .16); }
